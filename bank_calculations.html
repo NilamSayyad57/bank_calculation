@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Bank Application</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <style>
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: #f2f2f2;
+      margin: 0;
+      padding: 0;
+    }
+
+    .header {
+      background-color: #590636;
+      color: white;
+      padding: 20px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto auto auto;
+      gap: 20px;
+      padding: 30px;
+    }
+
+    .box {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      padding: 20px;
+    }
+
+    h3 {
+      margin-top: 0;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18px;
+    }
+
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin: 6px 0;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    button {
+      background-color: #590636;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #400428;
+    }
+
+    .readonly {
+      background-color: #f9f9f9;
+      padding: 10px;
+      border-radius: 5px;
+      font-size: 15px;
+    }
+
+    .readonly p {
+      margin: 5px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="header"><i class="fa-solid fa-building-columns"></i> Bank Application</div>
+
+  <div class="grid">
+    <!-- Create Account -->
+    <div class="box">
+      <h3><i class="fa-solid fa-user-plus"></i> Create Account</h3>
+      <input type="text" id="name" placeholder="Account Holder Name" />
+      <input type="text" id="mobile" placeholder="Mobile Number" />
+      <input type="text" id="address" placeholder="Address" />
+      <input type="text" id="accNo" placeholder="Account No." />
+      <input type="password" id="pincode" placeholder="4-digit PIN" />
+      <button onclick="createAccount()">Create</button>
+    </div>
+
+    <!-- Deposit -->
+    <div class="box">
+      <h3><i class="fa-solid fa-circle-plus"></i> Deposit</h3>
+      <input type="number" id="depositAmount" placeholder="Enter amount to deposit" />
+      <input type="password" id="depositPin" placeholder="Enter PIN" />
+      <button onclick="deposit()">Deposit</button>
+    </div>
+
+    <!-- Withdraw -->
+    <div class="box">
+      <h3><i class="fa-solid fa-money-bill-transfer"></i> Withdraw</h3>
+      <input type="number" id="withdrawAmount" placeholder="Enter amount to withdraw" />
+      <input type="password" id="withdrawPin" placeholder="Enter PIN" />
+      <button onclick="withdraw()">Withdraw</button>
+    </div>
+
+    <!-- Card -->
+    <div class="box">
+      <h3><i class="fa-solid fa-id-card"></i> Card</h3>
+      <div class="readonly">
+        <p><strong>Name:</strong> <span id="d_name">--</span></p>
+        <p><strong>Phone:</strong> <span id="d_mobile">--</span></p>
+        <p><strong>Address:</strong> <span id="d_address">--</span></p>
+        <p><strong>Account No:</strong> <span id="d_accNo">--</span></p>
+        <p><strong>Original Balance:</strong> ₹<span id="d_original">200000.00</span></p>
+        <p><strong>Balance After Interest:</strong> ₹<span id="d_balance">200000.00</span></p>
+      </div>
+      <br />
+      <button onclick="window.print()"><i class="fa-solid fa-print"></i> Print</button>
+    </div>
+
+    <!-- Interest -->
+    <div class="box">
+      <h3><i class="fa-solid fa-percent"></i> Calculate Interest</h3>
+      <input type="number" id="interestInput" placeholder="Enter interest % to apply" />
+      <button onclick="applyInterest()">Apply Interest</button>
+    </div>
+  </div>
+
+  <script>
+    let account = {
+      name: "",
+      mobile: "",
+      address: "",
+      accNo: "",
+      pincode: "",
+      originalBalance: 200000,
+      balance: 200000
+    };
+
+    function createAccount() {
+      account.name = document.getElementById("name").value.trim();
+      account.mobile = document.getElementById("mobile").value.trim();
+      account.address = document.getElementById("address").value.trim();
+      account.accNo = document.getElementById("accNo").value.trim();
+      account.pincode = document.getElementById("pincode").value.trim();
+
+      if (!account.name || !account.mobile || !account.address || !account.accNo || !account.pincode) {
+        alert("Please fill all fields correctly.");
+        return;
+      }
+
+      if (account.pincode.length !== 4 || isNaN(account.pincode)) {
+        alert("PIN must be a 4-digit number.");
+        return;
+      }
+
+      updateDisplay();
+      alert("Account created!");
+    }
+
+    function checkPin(pin) {
+      return pin === account.pincode;
+    }
+
+    function deposit() {
+      const pin = document.getElementById("depositPin").value.trim();
+      const amount = parseFloat(document.getElementById("depositAmount").value);
+
+      if (!checkPin(pin)) {
+        alert("Invalid PIN for deposit.");
+        return;
+      }
+
+      if (isNaN(amount) || amount <= 0 || amount > 100000) {
+        alert("Enter a valid amount (Max ₹1,00,000).");
+        return;
+      }
+
+      account.originalBalance += amount;
+      account.balance = account.originalBalance;
+      updateDisplay();
+      alert("Deposit successful!");
+    }
+
+    function withdraw() {
+      const pin = document.getElementById("withdrawPin").value.trim();
+      const amount = parseFloat(document.getElementById("withdrawAmount").value);
+
+      if (!checkPin(pin)) {
+        alert("Invalid PIN for withdrawal.");
+        return;
+      }
+
+      if (isNaN(amount) || amount <= 0) {
+        alert("Enter a valid amount.");
+        return;
+      }
+
+      if (amount > account.balance - 200000) {
+        alert("Cannot withdraw. Maintain ₹2,00,000 minimum balance.");
+        return;
+      }
+
+      account.originalBalance -= amount;
+      account.balance = account.originalBalance;
+      updateDisplay();
+      alert("Withdrawal successful!");
+    }
+
+    function applyInterest() {
+      const interest = parseFloat(document.getElementById("interestInput").value);
+      if (isNaN(interest) || interest < 0) {
+        alert("Enter valid interest percent.");
+        return;
+      }
+
+      const interestAmount = (account.originalBalance * interest) / 100;
+      account.balance = account.originalBalance + interestAmount;
+      updateDisplay();
+      alert("Interest Applied!");
+    }
+
+    function updateDisplay() {
+      document.getElementById("d_name").innerText = account.name;
+      document.getElementById("d_mobile").innerText = account.mobile;
+      document.getElementById("d_address").innerText = account.address;
+      document.getElementById("d_accNo").innerText = account.accNo;
+      document.getElementById("d_original").innerText = account.originalBalance.toFixed(2);
+      document.getElementById("d_balance").innerText = account.balance.toFixed(2);
+    }
+  </script>
+</body>
+</html>
